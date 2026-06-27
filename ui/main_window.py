@@ -11,7 +11,7 @@ PROJECT_ROOT = Path(__file__).resolve().parent.parent
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from book import get_book_detail, search_book, delete_book, add_book, update_book, get_all_books
+from book import get_book_detail, search_book, delete_book, add_book, update_book
 import reader
 import borrow
 import publisher
@@ -295,7 +295,7 @@ class MainWindow:
 
         for row in rows:
 
-            self.tree.insert("", END, values=row)
+            self.tree.insert("", END, values=tuple(row))
 
         self.update_status()
 
@@ -322,7 +322,7 @@ class MainWindow:
 
         for row in rows:
 
-            self.tree.insert("", END, values=row)
+            self.tree.insert("", END, values=tuple(row))
 
         self.update_status()
 
@@ -347,7 +347,7 @@ class MainWindow:
 
         for row in rows:
 
-            self.tree.insert("", END, values=row)
+            self.tree.insert("", END, values=tuple(row))
 
         self.update_status()
 
@@ -370,7 +370,7 @@ class MainWindow:
 
         for row in rows:
 
-            self.tree.insert("", END, values=row)
+            self.tree.insert("", END, values=tuple(row))
 
         self.update_status()
             
@@ -419,7 +419,7 @@ class MainWindow:
             self.tree.insert(
                 "",
                 END,
-                values=row
+                values=tuple(row)
             )
 
     
@@ -479,7 +479,15 @@ class MainWindow:
 
             if result:
 
-                delete_book(values[0])
+                book_id = self._extract_int(values[0])
+
+                if book_id is None:
+
+                    messagebox.showwarning("提示", "无法识别图书 ID。")
+
+                    return
+
+                delete_book(book_id)
 
                 messagebox.showinfo("成功", "删除成功！")
 
@@ -697,7 +705,8 @@ class MainWindow:
 
             # 准备下拉数据
             readers = [(r[0], r[1]) for r in reader.get_all_readers()]
-            books = [(b[0], b[1]) for b in get_all_books()]
+            # 使用 get_book_detail 获取可选项（BookID, BookName）
+            books = [(b[0], b[1]) for b in get_book_detail()]
 
             for i, text in enumerate(labels):
 
@@ -840,6 +849,7 @@ class MainWindow:
 
             entries = []
 
+            # values: ID, BookName, Author, PublisherName, CategoryName, Price, PublishDate, Status
             old = [
 
                 values[1],
@@ -984,7 +994,7 @@ class MainWindow:
 
             # 准备下拉数据（ID, 名称）
             readers = [(r[0], r[1]) for r in reader.get_all_readers()]
-            books = [(b[0], b[1]) for b in get_all_books()]
+            books = [(b[0], b[1]) for b in get_book_detail()]
 
             # record: (RecordID, ReaderID, BookID, BorrowDate, ReturnDate, AdminID)
             old = [
@@ -1568,7 +1578,7 @@ class MainWindow:
             self.tree.insert(
                 "",
                 END,
-                values=row
+                values=tuple(row)
             )
 
         self.update_status()
